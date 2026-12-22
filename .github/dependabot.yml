@@ -1,0 +1,12 @@
+# Covers actions referenced with `uses:` only. The netlify-cli version in
+# .github/workflows/deploy-prototype.yml is installed by a shell command,
+# so Dependabot does not track it: bump that one by hand.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns: ["*"]
