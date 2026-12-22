@@ -77,7 +77,8 @@ and renew by hand.
    it's created, and the bridge dispatches against it immediately. Get
    this wrong and the symptom is specific: the bridge workflow run fails
    with `failed to fetch public key: HTTP 404: Not Found
-   (.../repos/publicdigital/<repo>/actions/secrets/public-key)` — that
+   (.../repos/publicdigital/***/actions/secrets/public-key)` (the repo
+   name is masked because this repo's logs are public) — that
    404 (not 403) is exactly what an installation token returns for a repo
    outside its access, and is easy to misread as some other kind of
    permissions problem.
