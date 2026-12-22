@@ -1,0 +1,8 @@
+{
+  "name": "prototypes",
+  "description": "Publish, update and review password-protected prototypes on Netlify, straight from Claude.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Public Digital"
+  }
+}
