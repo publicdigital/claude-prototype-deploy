@@ -8,6 +8,11 @@
       "name": "new-prototype",
       "source": "./",
       "description": "Scaffold and deploy publicdigital prototypes to a live, password-protected URL."
+    },
+    {
+      "name": "prototypes",
+      "source": "./plugins/prototypes",
+      "description": "In testing. Publish, update and review password-protected prototypes on Netlify, straight from Claude."
     }
   ]
 }

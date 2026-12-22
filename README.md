@@ -49,12 +49,31 @@ automatic deletion (yet)
 | `.github/workflows/deploy-prototype.yml` | Reusable workflow every prototype repo calls to deploy to Netlify |
 | `prototype-template/` | Files copied into each new prototype repo by the `new-prototype` skill |
 | `skills/new-prototype/SKILL.md` | The Claude Code skill a prototype-builder invokes to scaffold + deploy |
+| `plugins/prototypes/` | In testing: a separate plugin that publishes straight to Netlify (see below) |
+| `tests/` | Tests for that plugin's helper script |
 | `docs/ADMIN-SETUP.md` | One-time manual setup for the org admin (start here if you're new) |
 | `docs/PROTOTYPE-CONSTRAINTS.md` | What does/doesn't work on this hosting, for builders and for Claude |
 
 The daily switch-off audit (`fleet-check.yml` + `scripts/check_expiry.py`)
 lives in the private [`claude-prototype-fleet-check`](https://github.com/publicdigital/claude-prototype-fleet-check)
 repo instead — see "How the pieces fit together" above for why.
+
+## In testing: publishing straight to Netlify
+
+The `prototypes` plugin publishes through the Netlify connector, using each
+person's own Netlify login. It sets a generated password before the first
+deploy, reviews the code before every deploy, and saves the owner and review
+date on the Netlify project. A GitHub repo is optional.
+
+It's separate from `new-prototype`, which still works as before. Don't give it
+to builders until:
+
+- it has been tested with an ordinary team member's Netlify login, including
+  whether they can change someone else's prototype
+- the fleet check reads Netlify projects. Until then, prototypes published this
+  way won't appear in its list or its alerts.
+
+Run its tests with `python3 -m unittest discover -s tests`.
 
 ## Where to start
 
