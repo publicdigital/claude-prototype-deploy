@@ -11,9 +11,9 @@ name: Deploy prototype to Netlify
 # handles the token itself, it just passes secrets through.
 #
 # On a prototype's very first deploy there is no Netlify site yet, so this
-# workflow runs `netlify sites:create` on that first run (there is no
-# `netlify deploy --create-site` flag — verified against `netlify-cli@17
-# deploy --help`, which has no such option) and then relies on Netlify
+# workflow runs `netlify sites:create` on that first run (newer CLI
+# versions can also create a site from `netlify deploy`, but the explicit
+# step is kept because it is known to work here) and then relies on Netlify
 # CLI's own `.netlify/state.json` (committed back to the prototype repo,
 # which `sites:create` writes automatically by linking the new site to the
 # current directory) to reuse the same site on every subsequent deploy —
@@ -56,10 +56,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout prototype repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Netlify CLI
-        run: npm install -g netlify-cli@17
+        run: npm install -g netlify-cli@27
 
       - name: Check whether a Netlify site is already linked
         id: site
@@ -93,7 +93,10 @@ jobs:
       - name: Deploy to Netlify
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: netlify deploy --prod --dir=.
+        # --no-build: since v21 the CLI runs a build before deploying unless
+        # told not to. Prototypes are deployed as-is, so keep that off. Edge
+        # Functions (the Basic-Auth gate) are still bundled without it.
+        run: netlify deploy --prod --no-build --dir=.
 
       - name: Commit Netlify site state (first deploy only)
         if: steps.site.outputs.linked == 'false'
