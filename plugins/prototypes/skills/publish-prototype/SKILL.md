@@ -127,6 +127,11 @@ it. If the person tells you one has, record the result as `needs-attention`.
    `PROTOTYPE_RECORD`, not marked as secret, with scope `builds`. The central
    list of prototypes is built from this, so never skip it.
 
+   **After every save, read the variable back and compare it with what you
+   sent.** Netlify can report an error even though it saved the value, so go by
+   what you read back. If it doesn't match, try once more, then stop and tell
+   the person. Don't delete and recreate the variable.
+
 ### 6. Deploy
 
 Ask the deploy tool (`deploy-site`) for this project's deploy command, then run
@@ -140,20 +145,23 @@ The deploy has worked only if the output says "Deploy is ready!". Note the
 ### 7. Check the password works
 
 Run `helper verify https://<the live address>`. If the prototype has functions,
-check each function's address too.
+check each function's address too. Then check this deploy's own address,
+`https://<deployId>--<project name>.netlify.app`.
 
 - **PROTECTED:** carry on.
 - **OPEN or PRIVATE:** set the password again and re-check. If it is still
   open, replace the site at once by deploying a page that says only "Not
   available", and ask the person to tell a prototype admin.
-- **NOT CHECKED or UNCLEAR:** ask the person to open the address in a private
+- **NOT CHECKED or UNCLEAR:** this is normal in a cloud session, where new
+  addresses are blocked until someone allows them. Ask the person to open the address in a private
   browser window and tell you whether it asks for a password. Don't call the
   prototype ready until someone has checked.
 
 ### 8. Finish
 
 Write the current record to a temporary file outside the prototype's folder,
-run this, and save the output over `PROTOTYPE_RECORD`:
+run this, then save the output over `PROTOTYPE_RECORD` and read it back, as in
+step 5:
 
 ```
 helper record --from <that file> checked=<today> result=passed deploy=<deployId>

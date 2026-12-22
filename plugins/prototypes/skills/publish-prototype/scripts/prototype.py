@@ -36,13 +36,16 @@ SECRETS = [
     ("Netlify token", r"\bnfp_[A-Za-z0-9]{30,}"),
     ("password in a web address", r"\b[a-z][a-z0-9+]*://[^\s/:@'\"]+:[^\s/@'\"$]{4,}@"),
     ("hard-coded secret",
-     r"(?i)(?:api[_-]?key|secret|passw(?:or)?d|access[_-]?token|auth[_-]?token)"
-     r"['\"]?\s*[:=]\s*['\"][^'\"\s$<{]{12,}['\"]"),
+     r"(?i)(?:api[_-]?key|secret|passw(?:or)?d|token)"
+     r"['\"]?\s*[:=]\s*['\"`][^'\"`\s$<{]{12,}['\"`]"),
+    ("login token in a request", r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{16,}"),
 ]
 PERSONAL = [
     ("email address",
      r"\b[\w.+-]+@(?!(?:[\w-]+\.)*example\.)(?:[\w-]+\.)+[A-Za-z]{2,}\b"),
     ("National Insurance number", r"\b[A-CEGHJ-PR-TW-Z]{2} ?\d{2} ?\d{2} ?\d{2} ?[A-D]\b"),
+    ("UK phone number",
+     r"(?<![\w.])(?:\+44[ -]?(?:\(0\)[ -]?)?|0)[1-9](?:[ -]?\d){8,9}(?!\w|\.\d)"),
 ]
 
 
@@ -93,13 +96,14 @@ def scan(folder: Path) -> tuple[list[str], list[str]]:
 
 
 REQUIRED = ("name", "client", "owner", "email", "created", "review_by")
+EDITABLE = {"name", "client", "owner", "email", "review_by"}
 OPTIONAL = ("checked", "result", "deploy", "repo")
 RESULTS = ("passed", "needs-attention")
 
 
 def build_record(previous: dict, changes: dict, today: date) -> dict:
     """Merge changes into a record and check it. The daily check reads this format."""
-    unknown = set(changes) - set(REQUIRED) - set(OPTIONAL)
+    unknown = set(changes) - EDITABLE - set(OPTIONAL)
     if unknown:
         raise ValueError(f"can't set: {', '.join(sorted(unknown))}")
 
@@ -117,7 +121,7 @@ def build_record(previous: dict, changes: dict, today: date) -> dict:
         latest = today + timedelta(days=MAX_DAYS)
         if not today < review_by <= latest:
             raise ValueError(f"review_by must be after today and no later than {latest}")
-        if previous.get("review_by"):
+        if previous.get("review_by", "9999") < record["review_by"]:
             record["extensions"] = previous.get("extensions", 0) + 1
     return record
 

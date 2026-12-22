@@ -50,6 +50,22 @@ class ScanTest(unittest.TestCase):
         self.write("a.js", "const apiKey = process.env.API_KEY")
         self.assertEqual(prototype.scan(self.folder)[0], [])
 
+    def test_finds_other_ways_of_writing_a_secret(self):
+        value = "q7" * 10
+        for line in (f'const token = "{value}"', f"apiKey: `{value}`",
+                     f"headers.set('Authorization', 'Bearer {value}')"):
+            self.write("a.js", line)
+            self.assertEqual(len(prototype.scan(self.folder)[0]), 1, line)
+        self.write("a.js", "const token = `${prefix}-something-long`; h = `Bearer ${token}`")
+        self.assertEqual(prototype.scan(self.folder)[0], [])
+
+    def test_phone_numbers(self):
+        for number in ("020 7946 0123", "07700 900123", "+44 7700 900123"):
+            self.write("site/a.html", f"<p>Call {number}.</p>")
+            self.assertEqual(len(prototype.scan(self.folder)[1]), 1, number)
+        self.write("site/a.html", '<path d="M0.123456789012 012,3 4"/> 2026-01-02')
+        self.assertEqual(prototype.scan(self.folder), ([], []))
+
     def test_env_files_anywhere(self):
         self.write("nested/.env.local", "X=1")
         self.assertEqual(len(prototype.scan(self.folder)[0]), 1)
@@ -94,8 +110,13 @@ class RecordTest(unittest.TestCase):
         record = prototype.build_record(self.new(), {"review_by": "2027-02-20"}, TODAY)
         self.assertEqual(record["extensions"], 1)
 
+    def test_earlier_date_is_not_an_extension(self):
+        record = prototype.build_record(self.new(), {"review_by": "2027-01-01"}, TODAY)
+        self.assertEqual(record["extensions"], 0)
+
     def test_rejects_bad_input(self):
-        for changes in ({"email": "nope"}, {"result": "fine"}, {"typo": "x"}, {"extensions": "0"}):
+        for changes in ({"email": "nope"}, {"result": "fine"}, {"typo": "x"}, {"extensions": "0"},
+                        {"created": "2026-12-01"}):
             with self.assertRaises(ValueError):
                 prototype.build_record(self.new(), changes, TODAY)
 
